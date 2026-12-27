@@ -1,8 +1,8 @@
 name: reminders
 on:
   schedule:
-    - cron: '0 6 * * *'
-  workflow_dispatch: {}
+    - cron: '0 6,11,15,19 * * *'   # 8ص و1 و5 و9 م بتوقيت مصر الشتوي (ساعة زيادة في الصيفي)
+  workflow_dispatch: {}    # زرار Run workflow للتجربة
 permissions:
   contents: read
 jobs:
