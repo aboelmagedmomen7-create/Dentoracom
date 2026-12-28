@@ -1,5 +1,7 @@
 self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{let m={};try{m=e.data.json()}catch{}e.waitUntil(self.registration.showNotification(m.title||'Dentoracom',{body:m.body||'',tag:m.tag,renotify:!!m.tag,icon:'app-192.png',badge:'badge.png'}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const d=e.notification.data;e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus().then(c=>d&&c&&c.postMessage(d)):clients.openWindow('./')))});
+// ملفات متشاركة للتطبيق (استيكرات)
+self.addEventListener('fetch',e=>{if(e.request.method!=='POST'||!new URL(e.request.url).pathname.endsWith('/share-target'))return;e.respondWith((async()=>{try{const f=(await e.request.formData()).getAll('f'),c=await caches.open('dnt-share');let i=0;for(const x of f)await c.put('share/'+Date.now()+'-'+i++,new Response(x,{headers:{'content-type':x.type||'application/octet-stream'}}))}catch{}return Response.redirect('./',303)})())});
 const C='dentora';self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','app-192.png']))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request)))});
